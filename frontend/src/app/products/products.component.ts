@@ -2,12 +2,12 @@ import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterModule } from '@angular/router';  // ← Agregar RouterModule aquí
+import { Router, RouterModule } from '@angular/router';
 
 @Component({
   selector: 'app-products',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule],  // ← Agregar RouterModule aquí
+  imports: [CommonModule, FormsModule, RouterModule],
   templateUrl: './products.component.html',
   styleUrls: ['./products.component.css']
 })
@@ -21,6 +21,9 @@ export class ProductsComponent implements OnInit {
   productoModal = { _id: '', nombre: '', precio: 0, stock: 0, descripcion: '' };
   modalTitulo = '';
   modalAccion = '';
+
+  // URL BASE DEL BACKEND EN RAILWAY
+  private apiUrl = 'https://proyectofinalecommer-production.up.railway.app';
 
   constructor(
     private http: HttpClient, 
@@ -56,7 +59,7 @@ export class ProductsComponent implements OnInit {
 
   cargarProductos() {
     console.log('🔄 Cargando productos...');
-    this.http.get('http://localhost:3000/api/productos').subscribe({
+    this.http.get(`${this.apiUrl}/api/productos`).subscribe({
       next: (res: any) => {
         console.log('✅ Productos recibidos:', res);
         this.productos = res;
@@ -75,7 +78,7 @@ export class ProductsComponent implements OnInit {
     if (!token) return;
 
     const headers = new HttpHeaders().set('Authorization', `Bearer ${token}`);
-    this.http.get('http://localhost:3000/api/carrito', { headers }).subscribe({
+    this.http.get(`${this.apiUrl}/api/carrito`, { headers }).subscribe({
       next: (res: any) => {
         this.carrito = res.productos || [];
         this.cdr.detectChanges();
@@ -94,7 +97,7 @@ export class ProductsComponent implements OnInit {
     }
 
     const headers = new HttpHeaders().set('Authorization', `Bearer ${token}`);
-    this.http.post('http://localhost:3000/api/carrito/agregar', 
+    this.http.post(`${this.apiUrl}/api/carrito/agregar`, 
       { productoId, cantidad: 1 }, 
       { headers }
     ).subscribe({
@@ -111,28 +114,25 @@ export class ProductsComponent implements OnInit {
     });
   }
 
-  // ========== CRUD PRODUCTOS (SOLO ADMIN) ==========
-  
- abrirCrearProducto() {
-  if (!this.esAdmin) {
-    this.mensaje = '❌ No tienes permisos de administrador';
-    setTimeout(() => this.mensaje = '', 3000);
-    return;
+  abrirCrearProducto() {
+    if (!this.esAdmin) {
+      this.mensaje = '❌ No tienes permisos de administrador';
+      setTimeout(() => this.mensaje = '', 3000);
+      return;
+    }
+    
+    this.productoModal = { 
+      _id: '',
+      nombre: '', 
+      precio: 0, 
+      stock: 0, 
+      descripcion: '' 
+    };
+    this.modalTitulo = 'Crear Producto';
+    this.modalAccion = 'crear';
+    this.mostrarModal = true;
+    this.cdr.detectChanges();
   }
-  
-  // Asegurar que _id está vacío
-  this.productoModal = { 
-    _id: '',  // Vacío para crear
-    nombre: '', 
-    precio: 0, 
-    stock: 0, 
-    descripcion: '' 
-  };
-  this.modalTitulo = 'Crear Producto';
-  this.modalAccion = 'crear';
-  this.mostrarModal = true;
-  this.cdr.detectChanges();
-}
 
   abrirEditarProducto(producto: any) {
     if (!this.esAdmin) {
@@ -154,92 +154,89 @@ export class ProductsComponent implements OnInit {
     this.cdr.detectChanges();
   }
 
- guardarProducto() {
-  const token = localStorage.getItem('token');
-  
-  if (!token) {
-    this.mensaje = '❌ No hay sesión. Inicia sesión nuevamente.';
-    this.router.navigate(['/login']);
-    return;
-  }
-  
-  // Validaciones
-  if (!this.productoModal.nombre || this.productoModal.nombre.trim() === '') {
-    this.mensaje = '❌ El nombre del producto es obligatorio';
-    setTimeout(() => this.mensaje = '', 3000);
-    return;
-  }
-  
-  if (this.productoModal.precio <= 0) {
-    this.mensaje = '❌ El precio debe ser mayor a 0';
-    setTimeout(() => this.mensaje = '', 3000);
-    return;
-  }
-  
-  if (this.productoModal.stock < 0) {
-    this.mensaje = '❌ El stock no puede ser negativo';
-    setTimeout(() => this.mensaje = '', 3000);
-    return;
-  }
-  
-  const headers = new HttpHeaders({
-    'Authorization': `Bearer ${token}`,
-    'Content-Type': 'application/json'
-  });
-  
-  // IMPORTANTE: No enviar _id al crear
-  const productoParaEnviar = {
-    nombre: this.productoModal.nombre,
-    precio: this.productoModal.precio,
-    stock: this.productoModal.stock,
-    descripcion: this.productoModal.descripcion
-  };
-  
-  console.log('📤 Enviando producto:', productoParaEnviar);
+  guardarProducto() {
+    const token = localStorage.getItem('token');
+    
+    if (!token) {
+      this.mensaje = '❌ No hay sesión. Inicia sesión nuevamente.';
+      this.router.navigate(['/login']);
+      return;
+    }
+    
+    if (!this.productoModal.nombre || this.productoModal.nombre.trim() === '') {
+      this.mensaje = '❌ El nombre del producto es obligatorio';
+      setTimeout(() => this.mensaje = '', 3000);
+      return;
+    }
+    
+    if (this.productoModal.precio <= 0) {
+      this.mensaje = '❌ El precio debe ser mayor a 0';
+      setTimeout(() => this.mensaje = '', 3000);
+      return;
+    }
+    
+    if (this.productoModal.stock < 0) {
+      this.mensaje = '❌ El stock no puede ser negativo';
+      setTimeout(() => this.mensaje = '', 3000);
+      return;
+    }
+    
+    const headers = new HttpHeaders({
+      'Authorization': `Bearer ${token}`,
+      'Content-Type': 'application/json'
+    });
+    
+    const productoParaEnviar = {
+      nombre: this.productoModal.nombre,
+      precio: this.productoModal.precio,
+      stock: this.productoModal.stock,
+      descripcion: this.productoModal.descripcion
+    };
+    
+    console.log('📤 Enviando producto:', productoParaEnviar);
 
-  if (this.modalAccion === 'crear') {
-    this.http.post('http://localhost:3000/api/productos', productoParaEnviar, { headers }).subscribe({
-      next: (res: any) => {
-        console.log('✅ Producto creado:', res);
-        this.mensaje = '✅ Producto creado exitosamente';
-        this.cargarProductos();
-        this.cerrarModal();
-        this.cdr.detectChanges();
-        setTimeout(() => this.mensaje = '', 3000);
-      },
-      error: (err) => {
-        console.error('❌ Error al crear:', err);
-        
-        if (err.status === 401) {
-          this.mensaje = '❌ No autorizado. Inicia sesión nuevamente.';
-          this.router.navigate(['/login']);
-        } else if (err.status === 403) {
-          this.mensaje = '❌ No tienes permisos de administrador';
-        } else {
-          this.mensaje = '❌ Error al crear producto: ' + (err.error?.mensaje || err.message);
+    if (this.modalAccion === 'crear') {
+      this.http.post(`${this.apiUrl}/api/productos`, productoParaEnviar, { headers }).subscribe({
+        next: (res: any) => {
+          console.log('✅ Producto creado:', res);
+          this.mensaje = '✅ Producto creado exitosamente';
+          this.cargarProductos();
+          this.cerrarModal();
+          this.cdr.detectChanges();
+          setTimeout(() => this.mensaje = '', 3000);
+        },
+        error: (err) => {
+          console.error('❌ Error al crear:', err);
+          
+          if (err.status === 401) {
+            this.mensaje = '❌ No autorizado. Inicia sesión nuevamente.';
+            this.router.navigate(['/login']);
+          } else if (err.status === 403) {
+            this.mensaje = '❌ No tienes permisos de administrador';
+          } else {
+            this.mensaje = '❌ Error al crear producto: ' + (err.error?.mensaje || err.message);
+          }
+          setTimeout(() => this.mensaje = '', 3000);
         }
-        setTimeout(() => this.mensaje = '', 3000);
-      }
-    });
-  } else {
-    // Para editar, sí enviamos el _id
-    this.http.put(`http://localhost:3000/api/productos/${this.productoModal._id}`, this.productoModal, { headers }).subscribe({
-      next: (res: any) => {
-        console.log('✅ Producto actualizado:', res);
-        this.mensaje = '✅ Producto actualizado correctamente';
-        this.cargarProductos();
-        this.cerrarModal();
-        this.cdr.detectChanges();
-        setTimeout(() => this.mensaje = '', 3000);
-      },
-      error: (err) => {
-        console.error('❌ Error al actualizar:', err);
-        this.mensaje = '❌ Error al actualizar producto';
-        setTimeout(() => this.mensaje = '', 3000);
-      }
-    });
+      });
+    } else {
+      this.http.put(`${this.apiUrl}/api/productos/${this.productoModal._id}`, this.productoModal, { headers }).subscribe({
+        next: (res: any) => {
+          console.log('✅ Producto actualizado:', res);
+          this.mensaje = '✅ Producto actualizado correctamente';
+          this.cargarProductos();
+          this.cerrarModal();
+          this.cdr.detectChanges();
+          setTimeout(() => this.mensaje = '', 3000);
+        },
+        error: (err) => {
+          console.error('❌ Error al actualizar:', err);
+          this.mensaje = '❌ Error al actualizar producto';
+          setTimeout(() => this.mensaje = '', 3000);
+        }
+      });
+    }
   }
-}
 
   eliminarProducto(id: string, nombre: string) {
     if (!this.esAdmin) {
@@ -253,7 +250,7 @@ export class ProductsComponent implements OnInit {
     const token = localStorage.getItem('token');
     const headers = new HttpHeaders().set('Authorization', `Bearer ${token}`);
     
-    this.http.delete(`http://localhost:3000/api/productos/${id}`, { headers }).subscribe({
+    this.http.delete(`${this.apiUrl}/api/productos/${id}`, { headers }).subscribe({
       next: () => {
         console.log('✅ Producto eliminado');
         this.mensaje = `✅ ${nombre} eliminado correctamente`;
@@ -274,8 +271,6 @@ export class ProductsComponent implements OnInit {
     this.cdr.detectChanges();
   }
 
-  // ========== NAVEGACIÓN ==========
-  
   irAlCarrito() {
     this.router.navigate(['/cart']);
   }

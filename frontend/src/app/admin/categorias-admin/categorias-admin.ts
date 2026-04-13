@@ -4,19 +4,21 @@ import { FormsModule } from '@angular/forms';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { RouterModule } from '@angular/router';
 
-
 @Component({
   selector: 'app-categorias-admin',
   standalone: true,
   imports: [CommonModule, FormsModule, RouterModule],
-  templateUrl: './categorias-admin.html',
-  styleUrls: ['./categorias-admin.css']
+  templateUrl: './categorias-admin.component.html',
+  styleUrls: ['./categorias-admin.component.css']
 })
 export class CategoriasAdminComponent implements OnInit {
   categorias: any[] = [];
   nuevaCategoria = '';
   editando: any = null;
   mensaje = '';
+
+  // URL BASE DEL BACKEND EN RAILWAY
+  private apiUrl = 'https://proyectofinalecommer-production.up.railway.app';
 
   constructor(private http: HttpClient) {}
 
@@ -25,7 +27,7 @@ export class CategoriasAdminComponent implements OnInit {
   }
 
   cargarCategorias() {
-    this.http.get('http://localhost:3000/api/categorias').subscribe({
+    this.http.get(`${this.apiUrl}/api/categorias`).subscribe({
       next: (res: any) => {
         this.categorias = res;
       },
@@ -39,7 +41,7 @@ export class CategoriasAdminComponent implements OnInit {
     const token = localStorage.getItem('token');
     const headers = new HttpHeaders().set('Authorization', `Bearer ${token}`);
     
-    this.http.post('http://localhost:3000/api/categorias', { nombre: this.nuevaCategoria }, { headers }).subscribe({
+    this.http.post(`${this.apiUrl}/api/categorias`, { nombre: this.nuevaCategoria }, { headers }).subscribe({
       next: () => {
         this.mensaje = '✅ Categoría creada';
         this.nuevaCategoria = '';
@@ -61,7 +63,7 @@ export class CategoriasAdminComponent implements OnInit {
     const token = localStorage.getItem('token');
     const headers = new HttpHeaders().set('Authorization', `Bearer ${token}`);
     
-    this.http.put(`http://localhost:3000/api/categorias/${this.editando._id}`, { nombre: this.editando.nombre }, { headers }).subscribe({
+    this.http.put(`${this.apiUrl}/api/categorias/${this.editando._id}`, { nombre: this.editando.nombre }, { headers }).subscribe({
       next: () => {
         this.mensaje = '✅ Categoría actualizada';
         this.editando = null;
@@ -81,7 +83,7 @@ export class CategoriasAdminComponent implements OnInit {
     const token = localStorage.getItem('token');
     const headers = new HttpHeaders().set('Authorization', `Bearer ${token}`);
     
-    this.http.delete(`http://localhost:3000/api/categorias/${id}`, { headers }).subscribe({
+    this.http.delete(`${this.apiUrl}/api/categorias/${id}`, { headers }).subscribe({
       next: () => {
         this.mensaje = `✅ Categoría "${nombre}" eliminada`;
         this.cargarCategorias();

@@ -16,10 +16,13 @@ export class OrdersComponent implements OnInit {
   cargando = true;
   errorMensaje = '';
 
+  // URL BASE DEL BACKEND EN RAILWAY
+  private apiUrl = 'https://proyectofinalecommer-production.up.railway.app';
+
   constructor(
     private http: HttpClient, 
     private router: Router,
-    private cdr: ChangeDetectorRef  // ← Agregar esto
+    private cdr: ChangeDetectorRef
   ) {}
 
   ngOnInit() {
@@ -67,7 +70,7 @@ export class OrdersComponent implements OnInit {
         const usuario = JSON.parse(userStr);
         this.esAdmin = usuario.rol === 'admin';
         console.log('👑 Es admin:', this.esAdmin);
-        this.cdr.detectChanges(); // ← Forzar detección
+        this.cdr.detectChanges();
       } catch(e) {
         console.error('Error:', e);
       }
@@ -77,7 +80,7 @@ export class OrdersComponent implements OnInit {
   cargarPedidos() {
     this.cargando = true;
     this.errorMensaje = '';
-    this.cdr.detectChanges(); // ← Forzar detección
+    this.cdr.detectChanges();
     
     let token = localStorage.getItem('token');
     if (!token) {
@@ -97,8 +100,8 @@ export class OrdersComponent implements OnInit {
     });
     
     const url = this.esAdmin 
-      ? 'http://localhost:3000/api/pedidos/todos' 
-      : 'http://localhost:3000/api/pedidos/mis-pedidos';
+      ? `${this.apiUrl}/api/pedidos/todos` 
+      : `${this.apiUrl}/api/pedidos/mis-pedidos`;
     
     console.log(`🌐 Llamando a: ${url}`);
     
@@ -114,7 +117,7 @@ export class OrdersComponent implements OnInit {
         
         console.log(`📊 Pedidos: ${this.pedidos.length}`);
         this.cargando = false;
-        this.cdr.detectChanges(); // ← Forzar detección después de actualizar datos
+        this.cdr.detectChanges();
       },
       error: (err) => {
         console.error('❌ Error:', err);
@@ -136,7 +139,7 @@ export class OrdersComponent implements OnInit {
     
     const headers = new HttpHeaders().set('Authorization', `Bearer ${token}`);
     
-    this.http.put(`http://localhost:3000/api/pedidos/${pedidoId}/estado`, 
+    this.http.put(`${this.apiUrl}/api/pedidos/${pedidoId}/estado`, 
       { estado: nuevoEstado }, 
       { headers }
     ).subscribe({

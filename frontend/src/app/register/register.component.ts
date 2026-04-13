@@ -18,6 +18,9 @@ export class RegisterComponent {
   mensaje = '';
   cargando = false;
 
+  // URL BASE DEL BACKEND EN RAILWAY
+  private apiUrl = 'https://proyectofinalecommer-production.up.railway.app';
+
   constructor(private http: HttpClient, private router: Router) {}
 
   onSubmit() {
@@ -26,7 +29,7 @@ export class RegisterComponent {
 
     console.log('📝 Registrando:', { nombre: this.nombre, email: this.email });
 
-    this.http.post('http://localhost:3000/api/auth/registrar', {
+    this.http.post(`${this.apiUrl}/api/auth/registrar`, {
       nombre: this.nombre,
       email: this.email,
       password: this.password,
@@ -36,7 +39,6 @@ export class RegisterComponent {
         this.mensaje = '✅ Registro exitoso! Redirigiendo al login...';
         this.cargando = false;
         
-        // LIMPIAR FORMULARIO
         this.nombre = '';
         this.email = '';
         this.password = '';
@@ -59,8 +61,6 @@ export class RegisterComponent {
         
         this.mensaje = '❌ ' + errorMsg;
         this.cargando = false;
-        
-        // NO limpiar el formulario para que el usuario pueda corregir
       }
     });
   }

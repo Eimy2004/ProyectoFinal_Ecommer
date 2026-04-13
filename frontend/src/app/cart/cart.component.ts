@@ -17,6 +17,9 @@ export class CartComponent implements OnInit {
   cargando = true;
   mensaje = '';
 
+  // URL BASE DEL BACKEND EN RAILWAY
+  private apiUrl = 'https://proyectofinalecommer-production.up.railway.app';
+
   constructor(private http: HttpClient, private router: Router, private cdr: ChangeDetectorRef) {}
 
   ngOnInit() {
@@ -33,7 +36,7 @@ export class CartComponent implements OnInit {
     }
 
     const headers = new HttpHeaders().set('Authorization', `Bearer ${token}`);
-    this.http.get('http://localhost:3000/api/carrito', { headers }).subscribe({
+    this.http.get(`${this.apiUrl}/api/carrito`, { headers }).subscribe({
       next: (res: any) => {
         console.log('Carrito:', res);
         this.carrito = res;
@@ -69,9 +72,9 @@ export class CartComponent implements OnInit {
     const token = localStorage.getItem('token');
     const headers = new HttpHeaders().set('Authorization', `Bearer ${token}`);
     
-    this.http.delete(`http://localhost:3000/api/carrito/eliminar/${productoId}`, { headers }).subscribe({
+    this.http.delete(`${this.apiUrl}/api/carrito/eliminar/${productoId}`, { headers }).subscribe({
       next: () => {
-        this.http.post('http://localhost:3000/api/carrito/agregar', 
+        this.http.post(`${this.apiUrl}/api/carrito/agregar`, 
           { productoId, cantidad: nuevaCantidad }, 
           { headers }
         ).subscribe({
@@ -89,7 +92,7 @@ export class CartComponent implements OnInit {
     const token = localStorage.getItem('token');
     const headers = new HttpHeaders().set('Authorization', `Bearer ${token}`);
     
-    this.http.delete(`http://localhost:3000/api/carrito/eliminar/${productoId}`, { headers }).subscribe({
+    this.http.delete(`${this.apiUrl}/api/carrito/eliminar/${productoId}`, { headers }).subscribe({
       next: () => {
         this.cargarCarrito();
         this.mensaje = '✅ Producto eliminado';
@@ -102,7 +105,7 @@ export class CartComponent implements OnInit {
     const token = localStorage.getItem('token');
     const headers = new HttpHeaders().set('Authorization', `Bearer ${token}`);
     
-    this.http.delete('http://localhost:3000/api/carrito/vaciar', { headers }).subscribe({
+    this.http.delete(`${this.apiUrl}/api/carrito/vaciar`, { headers }).subscribe({
       next: () => {
         this.cargarCarrito();
         this.mensaje = '✅ Carrito vaciado';
@@ -122,7 +125,7 @@ export class CartComponent implements OnInit {
     const token = localStorage.getItem('token');
     const headers = new HttpHeaders().set('Authorization', `Bearer ${token}`);
     
-    this.http.post('http://localhost:3000/api/pedidos', {}, { headers }).subscribe({
+    this.http.post(`${this.apiUrl}/api/pedidos`, {}, { headers }).subscribe({
       next: () => {
         this.mensaje = '✅ Pedido realizado con éxito!';
         this.cargando = false;

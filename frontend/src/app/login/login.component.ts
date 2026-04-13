@@ -18,10 +18,12 @@ export class LoginComponent {
   mensajeError = '';
   cargando = false;
 
+  // URL BASE DEL BACKEND EN RAILWAY
+  private apiUrl = 'https://proyectofinalecommer-production.up.railway.app';
+
   constructor(private http: HttpClient, private router: Router) {}
 
   onSubmit() {
-    // Validar campos vacíos INMEDIATAMENTE
     if (!this.email.trim()) {
       this.mensajeError = '❌ Ingresa tu correo electrónico';
       return;
@@ -32,7 +34,6 @@ export class LoginComponent {
       return;
     }
     
-    // Validar formato de email INMEDIATAMENTE
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(this.email)) {
       this.mensajeError = '❌ Formato de email inválido';
@@ -44,8 +45,7 @@ export class LoginComponent {
 
     console.log('Enviando login:', this.email);
 
-    // Timeout de 5 segundos para no esperar mucho
-    this.http.post('http://localhost:3000/api/auth/login', {
+    this.http.post(`${this.apiUrl}/api/auth/login`, {
       email: this.email,
       password: this.password
     }).pipe(
@@ -61,7 +61,6 @@ export class LoginComponent {
       error: (err) => {
         console.error('Error:', err);
         
-        // Mostrar error INMEDIATAMENTE según el tipo de error
         if (err.name === 'TimeoutError') {
           this.mensajeError = '❌ El servidor no responde. Intenta más tarde.';
         } else if (err.status === 400 || err.status === 401) {
@@ -77,7 +76,7 @@ export class LoginComponent {
         }
         
         this.cargando = false;
-        this.password = ''; // Limpiar solo contraseña
+        this.password = '';
       }
     });
   }
